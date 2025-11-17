@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Ultimate Life-Decision Matrix — By Cornelius Aurelius</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<style>
+/* -----------------------------------------------------
+   GLOBAL BRAND: Black + Neon Blue Omniscientrix Aesthetic
+----------------------------------------------------- */
+* { margin:0; padding:0; box-sizing:border-box; font-family:Arial, Helvetica, sans-serif; }
+
+body {
+    background:#000;
+    color:#d6ecff;
+    padding-bottom:120px;
+}
+
+/* HEADER ------------------------------------------------ */
+header {
+    text-align:center;
+    padding:32px 20px;
+    font-size:28px;
+    font-weight:bold;
+    color:#4ab3ff;
+    text-shadow:0 0 16px #4ab3ff;
+    border-bottom:2px solid #0a1a26;
+}
+
+/* CONTAINER -------------------------------------------- */
+.container {
+    max-width:950px;
+    margin:30px auto;
+    background:#0b0f15;
+    padding:25px;
+    border-radius:18px;
+    box-shadow:0 0 30px #031523 inset, 0 0 18px #062e47;
+}
+
+/* SECTION LABELS ---------------------------------------- */
+label {
+    display:block;
+    margin-top:22px;
+    font-weight:bold;
+    font-size:17px;
+    color:#4ab3ff;
+}
+
+/* INPUTS ------------------------------------------------- */
+input, textarea, select {
+    width:100%;
+    padding:16px;
+    margin-top:10px;
+    border-radius:12px;
+    border:1px solid #0e2d42;
+    background:#071017;
+    color:#d6ecff;
+    font-size:17px;
+    box-shadow:0 0 12px #03121d inset;
+}
+
+textarea { resize:vertical; }
+
+/* BUTTON ------------------------------------------------- */
+button {
+    width:100%;
+    padding:18px;
+    margin-top:28px;
+    border:none;
+    border-radius:14px;
+    background:#4ab3ff;
+    color:#000;
+    font-weight:bold;
+    font-size:20px;
+    cursor:pointer;
+    box-shadow:0 0 24px #4ab3ff;
+    transition:0.25s;
+}
+button:hover {
+    background:#74c4ff;
+    box-shadow:0 0 30px #74c4ff;
+}
+
+/* LOADER ------------------------------------------------ */
+#loader {
+    display:none;
+    margin-top:25px;
+    text-align:center;
+}
+.spinner {
+    width:52px; height:52px;
+    border:6px solid #093c57;
+    border-top-color:#4ab3ff;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+    margin:0 auto;
+}
+@keyframes spin { 100% { transform:rotate(360deg); } }
+
+.loading-text {
+    margin-top:12px;
+    color:#4ab3ff;
+    font-size:18px;
+    animation:blink 1.2s infinite;
+}
+@keyframes blink { 50% { opacity:0.5; } }
+
+/* RESULTS ----------------------------------------------- */
+#resultArea {
+    display:none;
+    margin-top:35px;
+    padding:25px;
+    background:#070c11;
+    border-radius:16px;
+    box-shadow:0 0 22px #082234 inset;
+    animation:fadeIn 0.6s ease;
+}
+@keyframes fadeIn {
+    from { opacity:0; transform:translateY(12px); }
+    to   { opacity:1; transform:translateY(0); }
+}
+
+.verdict {
+    font-size:32px;
+    margin-bottom:16px;
+    font-weight:bold;
+    color:#4ab3ff;
+    text-shadow:0 0 14px #4ab3ff;
+}
+
+/* MATRIX CARDS ------------------------------------------ */
+.card {
+    margin-top:20px;
+    padding:18px;
+    border-radius:14px;
+    background:#0f141b;
+    box-shadow:0 0 18px #04131d inset;
+}
+
+/* METER BARS -------------------------------------------- */
+.meter { margin-top:14px; }
+.meter-label { font-size:15px; margin-bottom:6px; }
+.meter-bar {
+    height:12px;
+    width:100%;
+    background:#0a1c2b;
+    border-radius:8px;
+    overflow:hidden;
+}
+.meter-fill {
+    height:12px;
+    width:0%;
+    background:#4ab3ff;
+    border-radius:8px;
+    transition:width 0.8s ease;
+}
+
+/* FOOTER ------------------------------------------------- */
+footer {
+    margin-top:45px;
+    text-align:center;
+    opacity:0.75;
+    color:#5caeff;
+    font-size:14px;
+}
+footer a { color:#4ab3ff; font-weight:bold; }
+</style>
+</head>
+
+<body>
+
+<header>Ultimate Life-Decision Matrix (Ω∞ Edition)</header>
+
+<div class="container">
+
+    <p>This engine evaluates any life decision through logic, psychology, future-self alignment, regret analysis, emotional transparency, ROI, identity-growth, and risk-reward equilibrium. Fully local — zero data leaves your device.</p>
+
+    <label>What decision are you trying to make?</label>
+    <textarea id="decision" rows="3" placeholder="Example: Should I move to a new city?"></textarea>
+
+    <label>What are your top goals right now?</label>
+    <textarea id="goals" rows="3" placeholder="List your top 3–5 goals..."></textarea>
+
+    <label>How does this decision make you FEEL?</label>
+    <textarea id="emotion" rows="3" placeholder="Be honest. Excited? Afraid? Uncertain?"></textarea>
+
+    <label>Risk Tolerance</label>
+    <select id="risk">
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+    </select>
+
+    <label>Time Pressure</label>
+    <select id="pressure">
+        <option value="none">No rush</option>
+        <option value="mild">Mild urgency</option>
+        <option value="urgent">Urgent</option>
+    </select>
+
+    <button onclick="startMatrix()">Analyze Decision</button>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <div class="loading-text">Computing Optimal Path...</div>
+    </div>
+
+    <div id="resultArea"></div>
+
+</div>
+
+<footer>
+    Created by <b>CORNELIUS AURELIUS</b><br>
+    <a href="https://zenodo.org/records/17362534" target="_blank">The Peace License</a>
+</footer>
+
+
+
+<script>
+/* -------------------------------------------------------
+   LIFE DECISION MATRIX — Ω∞ Edition
+   (Extreme logic engine, fully client-side)
+------------------------------------------------------- */
+
+function startMatrix(){
+    document.getElementById("loader").style.display="block";
+    document.getElementById("resultArea").style.display="none";
+    setTimeout(runMatrix, 1300);
+}
+
+function runMatrix(){
+    document.getElementById("loader").style.display="none";
+
+    const decision = document.getElementById("decision").value.trim().toLowerCase();
+    const goals = document.getElementById("goals").value.trim().toLowerCase();
+    const emotion = document.getElementById("emotion").value.trim().toLowerCase();
+    const risk = document.getElementById("risk").value;
+    const pressure = document.getElementById("pressure").value;
+
+    /* -------------------------------------------------------
+       Internal Scoring Engines
+    ------------------------------------------------------- */
+    let alignment = scoreAlignment(decision, goals);
+    let emotionalClarity = scoreEmotion(emotion);
+    let regret = scoreRegret(decision, emotion);
+    let reward = scoreReward(decision, goals);
+    let danger = scoreRisk(risk, pressure, emotion);
+
+    let final = reward + alignment - regret - danger + emotionalClarity;
+
+    let verdict = "UNDECIDED";
+    if(final >= 25) verdict = "YES — Move Forward";
+    if(final < 25 && final >= 5) verdict = "WAIT — Gather More Clarity";
+    if(final < 5) verdict = "NO — Not Aligned";
+
+    document.getElementById("resultArea").innerHTML = `
+        <div class="verdict">${verdict}</div>
+
+        <div class="card">
+            <h3 style="color:#4ab3ff;">Decision Matrix Scores</h3>
+            ${meter("Goal Alignment", alignment)}
+            ${meter("Emotional Clarity", emotionalClarity)}
+            ${meter("Reward Potential", reward)}
+            ${meter("Regret Probability", regret)}
+            ${meter("Danger / Risk", danger)}
+        </div>
+
+        <div class="card">
+            <h3 style="color:#4ab3ff;">Insight</h3>
+            <p>${createInsight(decision, goals, emotion)}</p>
+        </div>
+
+        <div class="card">
+            <h3 style="color:#4ab3ff;">Future-Self Message</h3>
+            <p>${futureSelf(decision)}</p>
+        </div>
+    `;
+
+    animateMeters();
+    document.getElementById("resultArea").style.display="block";
+}
+
+function meter(label,val){
+    return `
+        <div class="meter">
+            <div class="meter-label">${label}: ${val}/10</div>
+            <div class="meter-bar"><div class="meter-fill" data-value="${val*10}"></div></div>
+        </div>
+    `;
+}
+
+function animateMeters(){
+    document.querySelectorAll(".meter-fill").forEach(el=>{
+        el.style.width = el.getAttribute("data-value")+"%";
+    });
+}
+
+/* -------------------------------------------------------
+   Scoring Engines (Non-AI, deterministic)
+------------------------------------------------------- */
+function scoreAlignment(dec, goals){
+    if(!goals) return 4;
+    let score = 4;
+    goals.split(" ").forEach(g=>{
+        if(dec.includes(g)) score+=1;
+    });
+    return Math.min(score,10);
+}
+
+function scoreEmotion(em){
+    if(!em) return 5;
+    if(em.includes("excited")) return 9;
+    if(em.includes("happy")) return 8;
+    if(em.includes("calm")) return 7;
+    if(em.includes("scared")) return 4;
+    if(em.includes("anxious")) return 3;
+    if(em.includes("uncertain")) return 4;
+    return 6;
+}
+
+function scoreRegret(dec, em){
+    let r=3;
+    if(em.includes("fear")) r+=3;
+    if(em.includes("doubt")) r+=3;
+    if(dec.includes("quit")) r+=2;
+    if(dec.includes("leave")) r+=2;
+    return Math.min(r,10);
+}
+
+function scoreReward(dec, goals){
+    let r=4;
+    if(dec.includes("career")||goals.includes("career")) r+=3;
+    if(dec.includes("health")||goals.includes("health")) r+=3;
+    if(dec.includes("growth")) r+=2;
+    return Math.min(r,10);
+}
+
+function scoreRisk(risk,pressure,emotion){
+    let d=0;
+    if(risk==="high") d+=4;
+    if(pressure==="urgent") d+=3;
+    if(emotion.includes("panic")) d+=3;
+    return Math.min(d,10);
+}
+
+/* -------------------------------------------------------
+   Insight Engines
+------------------------------------------------------- */
+function createInsight(dec, goals, emotion){
+    if(emotion.includes("excited")) return "Your excitement suggests alignment with your authentic desires.";
+    if(emotion.includes("fear")) return "Fear indicates uncertainty — get one more data point.";
+    if(dec.includes("move")) return "Relocation decisions hinge on long-term identity alignment, not short-term pressure.";
+    return "Your emotional + logical signals show mixed direction — consider clarifying one goal.";
+}
+
+function futureSelf(dec){
+    return `Your future self says: “Whatever you choose about ${dec}, choose it with clarity, not pressure.”`;
+}
+</script>
+
+</body>
+</html>
